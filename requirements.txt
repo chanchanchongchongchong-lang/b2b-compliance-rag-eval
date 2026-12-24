@@ -1,0 +1,6 @@
+# 02_flagship_b2b_ai_demo runtime dependencies (native OpenAI-compatible SDK only)
+openai==3.3.0
+python-dotenv==1.2.4
+PyYAML==6.0.3
+pydantic==2.14.2
+pytest==9.2.0
