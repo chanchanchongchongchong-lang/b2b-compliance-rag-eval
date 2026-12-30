@@ -60,6 +60,7 @@
 | 实测估算 API 费用 | SUT+Judge | **¥0.13** | SUT ¥0.09（26108↑/11491↓, cache=0）+ Judge ¥0.04（50257↑/2557↓, cache_hit=13184） |
 
 > **缓存口径说明**：SUT（`deepseek/deepseek-flash`）两轮前缀缓存命中均为 `0`；Judge（`dashscope/qwen-plus`）触发阿里云百炼 **Implicit Context Caching**（前缀 ≥1,024 tokens 自动触发，命中部分按输入单价 20% 计费且已包含在 `input_tokens` 内），与 `eval_summary_snapshot.json` 完全一致：`judge_cache_hit` 为 Baseline `3,840 / 52,757`（命中率 `7.28%`）、After `13,184 / 50,257`（命中率 `26.23%`）。
+> **数字溯源校验**：`eval_summary_snapshot.json` 的核心指标与隐式缓存命中字段已通过 [`expcite`](https://chanchanchongchongchong-lang.github.io/expcite/) 进行跨仓引证校验与历史漂移审计，可在线查看交互式报告与缓存漂移 Diff。
 
 ## 四、统计严谨性检验（由原始 JSONL 确定性复算）
 

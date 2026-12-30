@@ -38,6 +38,7 @@ python -X utf8 run_demo.py --mode live --provider deepseek
 ## 40 题评测结果与错题记录
 
 数据来自 `eval_reports/eval_report_before_vs_after.md` 和 `eval_reports/eval_summary_snapshot.json`，两轮真实 API 调用合计花费 `¥0.27`。
+> **数字溯源校验**：`eval_summary_snapshot.json` 中的通过率、耗时、费用及 `judge_cache_hit` 等隐式缓存字段已接入 [`expcite`](https://chanchanchongchongchong-lang.github.io/expcite/) 校验并生成离线交互审计页（含历史缓存漂移溯源 Diff）。
 
 | 评测指标 | 修复前（Baseline） | 修复后（After） | 变化 |
 | :--- | :---: | :---: | :---: |
