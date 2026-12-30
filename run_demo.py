@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# [AUTO-SYNCED FROM app/demo_cli.py BY scripts/build_editions.py - DO NOT EDIT HERE]
 """
 Demo 2 企业合规知识库 RAG + Agent 护栏 + QA 提效副驾：一键演示与离线验真入口
 
 设计定位：
-- 单一源码源（app/demo_cli.py），由 scripts/build_editions.py 自动同步为 edition_employer/run_demo.py。
 - 自动适配两种目录布局：
   1. 交付版独立目录：edition_employer/run_demo.py（依赖同级 core/、eval_reports/、qa_outputs/、dify_evidence/）
   2. 源码开发目录：app/demo_cli.py（依赖同级 app/ 与上层 eval/、dify_dsl/）

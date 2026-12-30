@@ -1,3 +1,5 @@
+> **跨仓库导航**：[GitHub 主页](https://github.com/chanchanchongchongchong-lang) · [mes-qms-feishu-audit](https://github.com/chanchanchongchongchong-lang/mes-qms-feishu-audit)（制造 MES/QMS 飞书审计与异常闭环） · [expcite](https://github.com/chanchanchongchongchong-lang/expcite)（实验数据引证核验工具）
+
 # b2b-compliance-rag-eval
 
 企业内部制度文档问答和评测脚本，包含表格完整性保留切分、生效版本过滤、提示词注入与写操作校验、40 题双模型评测以及测试用例导出辅助工具。仓库支持不配置 API Key 直接离线回放验证。
@@ -82,16 +84,27 @@ python -X utf8 run_demo.py --mode live --provider deepseek
 
 40 题回归评测连跑 10 轮的模型费：标准时段 `¥1.81`，空闲 5 折时段 `¥1.09`（低于 `¥5.00` 预算线）。
 
+## 当前边界与演进权衡
+
+当前合规沙箱语料仅含 **4 份制度文档（约 4.5 KB）**，因此刻意采用零外部依赖的 **BM25 + char 2-gram TF-IDF + 表格正则加权** 方案：
+- **离线可复现**：无向量库/GPU 依赖，全链路回放仅 **0.02s**，便于 CI 与断网审查。
+- **精确数字保真**：合同金额区间、审批人双签、版本 ID 等高敏感字面量直接命中，避免稠密向量对数字阈值产生语义模糊。
+- **诚实统计边界**：40 题为开发期回归门禁（Baseline 77.50% CI `[62.50%, 87.68%]` → After 92.50% CI `[80.14%, 97.42%]`，配对 McNemar `p = 0.0703`，`b = 7, c = 1`）；上线前高风险分桶应扩充至 ≥100 题。
+- **扩规模演进路径（>100 份文档）**：升级为 **BM25 + 稠密向量（FAISS / Qdrant）双路召回 → RRF 倒数排名融合 → Cross-Encoder Rerank**，并保持前置 `doc_status=active` 元数据硬过滤不变。
+
 ## 目录结构
 
 ```text
 .
+├── .github/workflows/ci.yml             # Ubuntu/Windows × Python 3.10/3.12 自动回归 CI
 ├── run_demo.py                          # 离线回放与实时调用入口
 ├── core/                                # 切分、检索、护栏、模型客户端、成本测算与 QA 辅助模块
+├── eval/                                # 40 题黄金测试集、评测脚本、原始 JSONL 与统计校准脚本
+├── tests/                               # pytest 单元与门禁回归测试
 ├── dify_evidence/
 │   ├── compliance_rag_workflow_v2.yml   # Dify 0.6.0 workflow（11 节点 / 10 条边 / 3 个结束节点）
-│   └── SCREENSHOT_GUIDE.md              # 截图核对清单（截图待补拍，不影响代码离线运行）
+│   └── WORKFLOW_OVERVIEW.md             # 节点拓扑图与职责说明
 ├── eval_reports/                        # 40 题评测报告、错题修复记录与人工抽样复核表
 ├── qa_outputs/                          # 禅道/Jira 导入 CSV、人工复核记录与 2026 成本账本
-└── docs_portfolio/                      # PRD、流程图与演示口播稿
+└── docs_portfolio/                      # PRD 与系统泳道图
 ```

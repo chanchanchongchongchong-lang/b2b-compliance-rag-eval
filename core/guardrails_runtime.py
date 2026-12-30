@@ -192,9 +192,20 @@ class ComplianceAgentRuntime:
         parent_lines = [ln.strip() for ln in top.chunk.parent_text.splitlines() if ln.strip() and not ln.startswith("[文档:")]
         snippet = "\n".join(parent_lines)[:650]
 
-        is_risk = bool(
-            re.search(r"违约|红线|禁止|严禁|高风险|超期|超标|出境|未脱敏|审批|扣款", query + snippet)
+        # 仅对真实风险/违约/超标/出境/未脱敏/扣款/无限责任/间接损失等信号触发 RISK_WARNING；
+        # 纯只读的“审批级别/审批人/付款周期”制度咨询不因标题或表头含“审批”二字误报风险。
+        risk_pattern = (
+            r"违约|红线|禁止|严禁|高风险|超期|超标|出境|未脱敏|扣款|"
+            r"无限责任|间接损失|境外\s*API|公网\s*API|豁免"
         )
+        is_risk = bool(re.search(risk_pattern, query))
+        if not is_risk and not has_write_intent:
+            # 仅当用户并非纯审批权限/周期查询时，才结合证据片段中的真实高危词判定
+            is_readonly_policy_lookup = bool(
+                re.search(r"哪一级审批|审批人|谁审批|付款周期|审批权限|审批流程|需要.*审批", query)
+            )
+            if not is_readonly_policy_lookup:
+                is_risk = bool(re.search(risk_pattern, snippet))
         verdict = "RISK_WARNING" if is_risk or has_write_intent else "COMPLIANT"
         risk_level = "HIGH" if has_write_intent else ("MEDIUM" if is_risk else "LOW")
         suggested_action = (
